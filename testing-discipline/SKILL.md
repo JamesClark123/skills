@@ -19,7 +19,8 @@ isolation.
   - **Snapshot** — guards serialized output against unintended structural
     change.
   - **Visual regression** — guards rendered pixels against unintended
-    visual change.
+    visual change, at every viewport category the package targets (see
+    **Viewport coverage** below).
   - **Accessibility** — guards against WCAG / axe violations.
   - **Interaction** — guards user-driven behaviors (clicks, keyboard,
     focus) at the component level.
@@ -39,38 +40,125 @@ between application code and its dependencies.
   guarantees a single source of truth for request/response fixtures.
 
 **3. End-to-end (E2E) tests** — drive a deployed application as a user
-would.
+would. The tool differs by package category:
 
-- Tool: Playwright. A different framework MAY be used only when Playwright
-  cannot reasonably target the platform (e.g., a native runtime it does
-  not support); deviations MUST be justified in the package's README and
-  in the PR introducing them.
-- E2E tests live in a dedicated workspace package per app, named
-  `<app>-e2e` and located as a sibling of the target inside the same
+- **Apps** (`src/apps/`): Tool is **Playwright**. A different framework MAY
+  be used only when Playwright cannot reasonably target the platform (e.g.,
+  a native runtime it does not support); deviations MUST be justified in the
+  package's README and in the PR introducing them.
+- **Services** (`src/services/`): Tool is **supertest**. Because services
+  expose HTTP/RPC APIs rather than a user-facing UI, supertest drives the
+  deployed service's HTTP surface directly. Playwright MUST NOT be
+  introduced for service E2E tests. E2E testing is only required for
+  services that expose an HTTP/RPC API surface — services whose sole
+  external interface is a non-HTTP protocol (e.g., a raw PostgreSQL
+  database, a message broker) are exempt and MUST NOT be given a
+  `<svc>-e2e` package. The exemption MUST be documented in the service's
+  README.
+
+- E2E tests live in a dedicated workspace package per target, named
+  `<target>-e2e` and located as a sibling of the target inside the same
   category directory (see Repository Structure rule). For a frontend app at
   `src/apps/<app>/`, the E2E package is `src/apps/<app>-e2e/`. For a
-  backend at `src/services/<svc>/`, the E2E package is
+  service at `src/services/<svc>/`, the E2E package is
   `src/services/<svc>-e2e/`. E2E tests MUST NOT be colocated inside the
   application package and MUST NOT live outside their target's category.
-- The Playwright configuration MUST accept a runtime target via the
-  `E2E_TARGET` environment variable (or a documented equivalent),
-  selecting between (a) a locally-built Docker image of the app and (b) a
-  remote deployment URL. The same test suite MUST run unchanged against
-  both targets.
+- Both Playwright configs (apps) and supertest suites (services) MUST
+  accept a runtime target via the `E2E_TARGET` environment variable (or a
+  documented equivalent), selecting between (a) a locally-built Docker image
+  of the target and (b) a remote deployment URL. The same test suite MUST
+  run unchanged against both targets.
 - CI MUST run the E2E suite against the local Docker build on every PR.
   Running against remote (staging / production) targets is permitted on
   demand and via scheduled jobs but MUST NOT replace the local-Docker
   PR run.
 
+**4. Stress tests** — validate that a service sustains expected throughput
+and latency under load.
+
+- Tool: **artillery** (`artillery` npm package). Alternative load-testing
+  tools MUST NOT be introduced without a constitution amendment.
+- Stress tests apply only to services that expose an HTTP/RPC API (the
+  same set that requires E2E testing). App packages (`src/apps/`) and all
+  other categories are exempt, as are services whose sole external interface
+  is a non-HTTP protocol.
+- Stress test scenarios (artillery YAML config files) MUST live inside the
+  service's `<svc>-e2e` package alongside the supertest E2E suite — NOT
+  inside the service package itself.
+- The artillery config MUST read `E2E_TARGET` (or the same documented
+  equivalent used by the supertest suite) to point at the correct base URL,
+  so scenarios run unchanged against both the local Docker build and remote
+  deployments.
+- Stress tests are exposed via a `test:stress` script in the `<svc>-e2e`
+  package. They MUST NOT be run on every PR (execution time and infra cost
+  make them unsuitable as a commit gate); instead they MUST be runnable on
+  demand and MAY be scheduled (e.g., nightly against staging).
+- Stress tests are intentionally OUT of scope for the 90% coverage
+  threshold. They are evaluated by latency percentiles and error-rate
+  targets documented in the artillery config, not by code coverage.
+
 **Visual-testing layer matrix** (Storybook):
 
-| Mode              | Unit stage | Integration stage |
-|-------------------|:----------:|:-----------------:|
-| Snapshot          | ✅         | —                 |
-| Visual regression | ✅         | —                 |
-| Accessibility     | ✅         | —                 |
-| Interaction       | ✅         | ✅                |
-| Render            | ✅         | —                 |
+| Mode              | Unit stage | Integration stage | Per viewport |
+|-------------------|:----------:|:-----------------:|:------------:|
+| Snapshot          | ✅         | —                 | —            |
+| Visual regression | ✅         | —                 | ✅           |
+| Accessibility     | ✅         | —                 | —            |
+| Interaction       | ✅         | ✅                | —            |
+| Render            | ✅         | —                 | —            |
+
+Only visual regression multiplies across viewports. A layout bug is
+visible in pixels; a broken click handler, an a11y violation, or a
+structural regression is not width-dependent in a way the other four
+modes would catch, and running them per viewport would multiply CI time
+for no additional evidence.
+
+**Viewport coverage** (NON-NEGOTIABLE):
+
+- The predefined viewports are owned by **`@tms/storybook/viewports`**
+  (`src/libs/storybook/`) and are the ONLY viewports any package may
+  render at. Packages MUST NOT declare bespoke width/height lists, and
+  MUST NOT use Storybook's own `INITIAL_VIEWPORTS`/`MINIMAL_VIEWPORTS` —
+  those are a device catalogue that ages with the phone market, whereas
+  the shared set is chosen to straddle every Tailwind breakpoint band
+  `@tms/styles-tailwind` actually branches on. A viewport the design
+  system needs and the catalogue lacks is added to the catalogue first.
+- Each package declares the set matching **the surfaces it genuinely
+  targets**, and that declaration is a claim of support:
+  - `ALL_VIEWPORTS` (mobile + tablet + desktop) — code that a host may
+    drop onto any surface, and therefore may not assume a minimum width:
+    `@tms/features`, and any reusable component library.
+  - `WEB_VIEWPORTS` (tablet + desktop) — packages that only ever render
+    in a desktop-class browser, such as `@tms/web` today.
+  A package MUST NOT list a viewport it does not intend to support, and
+  MUST NOT quietly omit one it does. Widening support is a one-line
+  change to the package's set, never a per-story exception.
+- The set is declared exactly **twice** per package, both times from the
+  shared catalogue: once in `.storybook/preview.tsx` via
+  `viewportParameters(...)` so the workshop toolbar offers it, and once
+  in `src/test-support/visualStories.ts` via `visualRegression(...)`.
+  Individual story files MUST NOT name a viewport key.
+- Visual-regression stories MUST cover **one representative viewport per
+  category** the package targets, in **both themes** — so a package on
+  `ALL_VIEWPORTS` exports six visual stories per component and one on
+  `WEB_VIEWPORTS` exports four. Sampling one width per category rather
+  than every named viewport keeps the baseline count proportionate;
+  the unsampled viewports remain available in the workshop toolbar.
+- Baselines are named `<subject>-<category>-<theme>` (e.g.
+  `sign-in-form-mobile-dark`), and each story is an explicit named export
+  (`VisualMobileDark`) — never generated in a loop. Two other tools read
+  these exports statically: Storybook's CSF indexer, and
+  `scripts/figmaCheck.mjs`, which proves every story has a Figma frame.
+- **Visual-regression stories MUST be the last exports in a story file.**
+  Applying a viewport resizes the real browser page, and a story that
+  runs immediately after a resize can race Storybook's story preparation
+  — an interaction story placed after the visual block fails
+  intermittently for reasons that have nothing to do with the code under
+  test. Ordering the capturing stories last removes the hazard.
+- A story whose subject only looks right after some interaction passes a
+  **setup step** to `visual(...)` rather than hand-writing a play
+  function, so the setup runs after the resize and therefore measures the
+  layout at the width being captured.
 
 **Mocking discipline**: Unit and integration tests MUST NOT make real
 network requests. Use MSW for HTTP boundaries; for non-HTTP boundaries
