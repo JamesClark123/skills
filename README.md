@@ -44,11 +44,25 @@ Other custom skills:
 | Skill | Purpose |
 |-------|---------|
 | `speckit-workflow` | How to use speckit here: branch and spec names come from Linear tickets before speckit numbering |
+| `design-workflow` | When to use UI/UX Pro Max vs Impeccable (discovery → build → critique/polish) and how to hand off between them without conflicts |
 
 ## Third party
 
 Third-party skills are not edited by hand. To change how they behave, add or update a custom
 skill instead (e.g. `custom/speckit-workflow`), so updates can replace the third-party files wholesale.
+The only exception is `third-party/apply-overrides.sh`, which re-applies small, deliberate changes
+(currently: narrowing UI/UX Pro Max's `description` so it stops auto-triggering on every frontend task).
+Run it after **every** third-party update:
+
+```bash
+./third-party/apply-overrides.sh
+```
+
+| Source | Folder | Version | Overrides |
+|--------|--------|---------|-----------|
+| Spec Kit | `third-party/speckit/` | `1.5.2.dev0` | none |
+| UI/UX Pro Max | `third-party/ui-ux-pro-max/` | `2.15.0` (upstream `2d52958`) | `description` narrowed to Phase 1 |
+| Impeccable | `third-party/impeccable/` | skill `4.13.16`, engine launcher `0.1.51` (upstream `ba1ff6f`) | none |
 
 ### Spec Kit (`third-party/speckit/`)
 
@@ -87,3 +101,60 @@ git diff --stat
 Then update **Current version** and the **Skills** list above if they changed, check that
 `custom/speckit-workflow` still matches how `speckit-specify` names branches and spec
 directories (`GIT_BRANCH_NAME`, `SPECIFY_FEATURE_DIRECTORY`), and commit.
+
+### UI/UX Pro Max (`third-party/ui-ux-pro-max/`)
+
+- **Source**: [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (MIT).
+- **Skills**: `ui-ux-pro-max` only, copied from the repo's `.claude/skills/ui-ux-pro-max/`. The repo's
+  other skills (`design`, `design-system`, `brand`, `ui-styling`, `slides`, `banner-design`) are
+  deliberately left out; they overlap with Impeccable and use very generic names.
+- **Runtime dependency**: Python 3 (no packages) for `scripts/search.py`.
+- **Override**: `description` narrowed to Phase 1 design-system setup (see `custom/design-workflow`).
+
+**Updating**, from the repo root (scratch clone, nothing from the clone is executed):
+
+```bash
+git clone --depth 1 https://github.com/nextlevelbuilder/ui-ux-pro-max-skill.git uupm-tmp
+grep '"version"' uupm-tmp/skill.json && git -C uupm-tmp log -1 --format=%h
+
+rm -rf third-party/ui-ux-pro-max/ui-ux-pro-max
+cp -r uupm-tmp/.claude/skills/ui-ux-pro-max third-party/ui-ux-pro-max/
+rm -rf uupm-tmp
+
+./third-party/apply-overrides.sh
+git diff --stat
+```
+
+Then update the version row in the table above, check that the `--design-system --persist`
+/ `MASTER.md` flags used in `custom/design-workflow` still exist in the new `SKILL.md`, and commit.
+
+### Impeccable (`third-party/impeccable/`)
+
+- **Source**: [pbakaus/impeccable](https://github.com/pbakaus/impeccable) (Apache 2.0).
+- **Skills**: `impeccable`, copied from the repo's `.claude/skills/impeccable/`.
+- **Not included**: the design hook and the `impeccable-*` subagents. Copying the skill alone runs
+  those roles inline. To get the hook (recommended) install per project with
+  `npx impeccable install --providers=claude --scope=project` and accept the hook.
+- **Runtime dependency**: `scripts/impeccable` downloads its engine to `~/.impeccable/bin/` on first
+  use. Set `IMPECCABLE_OFFLINE=1` to skip network fetches, or `npx impeccable telemetry off` to
+  disable telemetry.
+
+**Updating**, from the repo root:
+
+```bash
+git clone --depth 1 https://github.com/pbakaus/impeccable.git impeccable-tmp
+grep '^version:' impeccable-tmp/.claude/skills/impeccable/SKILL.md
+cat impeccable-tmp/.claude/skills/impeccable/scripts/VERSION && git -C impeccable-tmp log -1 --format=%h
+
+rm -rf third-party/impeccable/impeccable
+cp -r impeccable-tmp/.claude/skills/impeccable third-party/impeccable/
+rm -rf impeccable-tmp
+
+./third-party/apply-overrides.sh
+git diff --stat
+```
+
+Then update the version row in the table above, check that the commands named in
+`custom/design-workflow` (`init`, `document`, `shape`, `critique`, `audit`, `polish`, `harden`)
+are still in the `SKILL.md` Commands table, and commit. Projects using the hook also run
+`npx impeccable update`.
