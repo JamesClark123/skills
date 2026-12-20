@@ -53,7 +53,7 @@ the only executable description of it (see `storybook`).
 
 There is exactly **one** Figma project for this repository:
 
-> **Project name: `TMS`**
+> **Project name: `example-project`**
 
 All files live directly in that project (no category folders). There is
 one file per visual concern, and nothing else:
@@ -66,7 +66,7 @@ one file per visual concern, and nothing else:
 | One per app | `app-<name>` (e.g. `app-web`) | The app's pages and its user flows | A package under `src/apps/` |
 
 ```
-TMS (project)
+example-project (project)
 ├── styles
 ├── components
 ├── feature-auth
@@ -265,7 +265,7 @@ except `@tms/features`, which maps to one file per feature.
 
 ```jsonc
 {
-  "project": "TMS",
+  "project": "example-project",
   "lastSyncedCommit": "e973c37", // a commit on main
   "files": {
     "feature-auth": {
@@ -319,7 +319,7 @@ Used to seed files and to keep the main page honest about what ships.
 branch targets that branch's WIP page instead.
 
 1. **Read the manifest.** If the file has no `fileKey`, create it
-   (`/figma-create-new-file`) in the `TMS` project with the name from §2,
+   (`/figma-create-new-file`) in the `example-project` project with the name from §2,
    create its `Main` page, and record the keys immediately.
 2. **Foundations first.** Confirm via `get_libraries` that the target
    file subscribes to the published `styles` library. Push in dependency
