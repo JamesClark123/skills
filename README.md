@@ -37,7 +37,8 @@ keeping the frontmatter.
 | `react-routing` | React Routing and App Structure |
 | `redux-state` | Writing Redux State |
 | `rtk-query` | RTK Query in Features |
-| `figma-storybook` | Figma ↔ Storybook Design Sync |
+| `figma` | Figma ↔ Storybook Design Sync (Figma side; **diverged**: new file/page layout and WIP pages) |
+| `storybook` | Figma ↔ Storybook Design Sync (Storybook side, split out) |
 
 Other custom skills:
 

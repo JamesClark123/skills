@@ -103,6 +103,7 @@ steps:
 
 Both skills operate inside the project's own rules, which win on conflict:
 components follow `react-mvc-fc` and `react-routing`; every visual
-change is reflected in Storybook per `testing-discipline`; Figma sync
-follows `figma-storybook`; tokens and code follow `naming-and-layout`
+change is reflected in Storybook per `testing-discipline` and
+`storybook`; Figma sync follows `figma` (proposals on `WIP - ` pages,
+never the main page); tokens and code follow `naming-and-layout`
 and `coding-conventions`.
