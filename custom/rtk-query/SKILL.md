@@ -7,7 +7,7 @@ description: Use when working with RTK Query or Redux Toolkit models inside a fe
 
 This rule governs how RTK Query (and the Redux Toolkit Model behind it)
 is structured inside a feature package. It refines the Model ("M") layer
-of the MVC-FC pattern (see `react-mvc-fc.md`) for features that use
+of the MVC-FC pattern (see `react-mvc-fc`) for features that use
 Redux Toolkit / RTK Query.
 
 ## 1. Folder structure

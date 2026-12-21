@@ -12,7 +12,7 @@ non-functional PR on top for tests, docs, stories and other non-functional
 changes. This rule covers what counts as functional, how to stack and link
 the PRs, and how the stack is merged. It applies whenever you push a change
 for review, open or restack a PR, or decide how to split a branch into PRs.
-Commit and push mechanics are in `git-conventions.md`.
+Commit and push mechanics are in `git-conventions`.
 
 ```
 main
@@ -90,7 +90,7 @@ the stack stays current.
 ## Merging the stack
 
 Once **every** PR in the stack is approved, merge from the top down. **Every
-merge is a squash merge**, so each PR stays one commit (`git-conventions.md`):
+merge is a squash merge**, so each PR stays one commit (`git-conventions`):
 
 1. Squash-merge the top PR into the branch of the PR below it.
 2. Repeat until everything has been merged into the bottom PR.

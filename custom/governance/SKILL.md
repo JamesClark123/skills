@@ -14,7 +14,9 @@ any rule, the constitution wins until amended.
 **Amendment procedure**:
 
 1. Open a PR that modifies `.specify/memory/constitution.md` and the
-   affected rule file(s) under `.claude/rules/`.
+   affected skill(s) in the shared skills repo
+   (`JamesClark123/skills`, mounted at `.claude/skills/shared/`), then
+   update the submodule in each consuming repo.
 2. Include a Sync Impact Report (as an HTML comment at the top of
    `.specify/memory/constitution.md`) describing the version bump, changed
    principles, and templates touched.
@@ -28,7 +30,8 @@ any rule, the constitution wins until amended.
 
 **Compliance review**: Reviewers MUST confirm constitutional compliance
 before approving a PR. Plans generated via `/speckit-plan` MUST gate on the
-Constitution Check section against the rules in `.claude/rules/`; violations
+Constitution Check section against the shared skills in
+`.claude/skills/shared/`; violations
 MUST be recorded in the plan's Complexity Tracking table with explicit
 justification, or the plan revised to comply.
 

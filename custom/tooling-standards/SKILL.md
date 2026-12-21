@@ -81,7 +81,7 @@ Governance section):
   output stays the client-rendered SPA above, and with file-convention
   routing via `@react-router/fs-routes`. Every package under `src/apps/`
   MUST route this way; the app's `pages/` + `routes/` layout and the rest
-  of the contract live in `react-routing.md`. Alternative routers
+  of the contract live in `react-routing`. Alternative routers
   (TanStack Router, wouter), hand-wired `<BrowserRouter>` setups, and
   React Router's declarative/data modes MUST NOT be introduced without an
   amendment.

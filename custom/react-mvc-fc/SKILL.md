@@ -19,7 +19,7 @@ only the layer(s) below it, in the direction shown.
 
 Inside an **app** (`src/apps/`), those pages are where the cycle lands:
 a page composes Features into one screen, and a route module points a
-URL at it. Both are governed by `react-routing.md` — see §"Where apps
+URL at it. Both are governed by `react-routing` — see §"Where apps
 pick this up" below.
 
 ## The five layers
@@ -51,7 +51,7 @@ middleware, actions, and selectors.
   `useState`/context inside a Container.
 - The Model is consumed **directly** by Views, Containers, and Features
   (via selectors / typed hooks) — as needed, wherever needed.
-- Features that use Redux Toolkit / RTK Query MUST follow `rtk-query.md`
+- Features that use Redux Toolkit / RTK Query MUST follow `rtk-query`
   for the Model's internal layout (`model/slices|thunks|middleware|selectors`
   plus a sibling `api/` directory), for not exporting a configured store,
   and for mounting every slice/middleware/api dynamically.
@@ -114,7 +114,7 @@ it exports is a simple `<AddressPicker />` that other features can drop in.
 
 MVC-FC describes how a capability is built. An **app** (`src/apps/`)
 consumes finished Features and arranges them into screens, using exactly
-two more layers — both specified in `react-routing.md`:
+two more layers — both specified in `react-routing`:
 
 - **Page** — one directory under the app's `src/pages/`, holding
   everything needed to set up and render one screen (usually: compose a
@@ -159,7 +159,7 @@ Components → ( Model → View → Container ) → Feature → Page → Route
 Component **identifiers** are `PascalCase` and carry the layer suffix
 where one applies: `SignInFormView`, `SignInFormContainer`, `SignInForm`
 (a Feature has **no suffix**). Per the monorepo file rule
-(`naming-and-layout.md`, Rule IV — **all files and directories are
+(`naming-and-layout`, Rule IV — **all files and directories are
 kebab-case**), the **file** that exports a Component, View, Container, or
 Feature is the kebab-case form of that identifier:
 
@@ -174,7 +174,7 @@ Feature is the kebab-case form of that identifier:
 Route modules are the one exception: their filenames are dictated by
 React Router's flat-route convention (`_index.tsx`, `sign-in.tsx`,
 `posts.$postId.tsx`) because the filename *is* the URL — see
-`react-routing.md` and Rule IV's tool-mandated-names carve-out.
+`react-routing` and Rule IV's tool-mandated-names carve-out.
 
 Every other file in the feature is kebab-case too, per Rule IV — hooks
 and providers (`useAuth` → `use-auth.ts`, `AuthProvider` →
@@ -189,7 +189,7 @@ top-level tree):
 
 - **Unit / integration tests** live in a `__tests/` directory and mirror
   the filename of the code under test (`sign-in-form-view.tsx` →
-  `__tests/sign-in-form-view.test.tsx`); see `naming-and-layout.md`.
+  `__tests/sign-in-form-view.test.tsx`); see `naming-and-layout`.
 - **Storybook stories** live in a `__stories/` directory, named
   `<component>.stories.tsx` (e.g. `__stories/sign-in-form.stories.tsx`).
   Visual-regression baselines land under
@@ -227,7 +227,7 @@ src/web/
 ```
 
 (A feature that does not use Redux Toolkit keeps a simpler `model/`; the
-subfolder split above applies to RTK features per `rtk-query.md`.)
+subfolder split above applies to RTK features per `rtk-query`.)
 
 `model/`, `views/`, and `containers/` directories are the default
 organization. A `components/` directory appears only for the rare
@@ -238,7 +238,7 @@ feature-local Component that is not generic enough for
 
 An app package consumes finished Features rather than defining layers of
 its own, so its `src/` is organized around pages and routes instead
-(`react-routing.md` is authoritative):
+(`react-routing` is authoritative):
 
 ```
 src/
@@ -260,7 +260,7 @@ src/
 `src/packages/features/auth/src/web/` (the `@tms/feature-auth/web` entry point) is the
 reference implementation:
 
-- **Model** — `model/` (RTK layout per `rtk-query.md`):
+- **Model** — `model/` (RTK layout per `rtk-query`):
   `slices/auth-slice.ts` holds the session state (`status` + `account`);
   `thunks/auth-thunks.ts` holds `signUp`/`signIn`/`logOut`/`refreshSession`;
   `middleware/session-invalid-middleware.ts`; `selectors/auth-selectors.ts`;
@@ -526,7 +526,7 @@ the helpers as a side effect of an unrelated change.
 
 Raw `dispatch` is also the right tool where there is no component to hook
 into, or a hook can't be called: thunks, listener middleware, tests and story
-decorators that seed the store. See `redux-state.md` § "Dispatch through
+decorators that seed the store. See `redux-state` § "Dispatch through
 usable actions" for the full rules.
 
 Views read store values with `useSelector` (see "Prop or store value?"
@@ -534,10 +534,10 @@ above) but never dispatch: they fire `onX` props.
 
 ## Related
 
-- `redux-state.md` for slices, reducers and usable actions.
-- `rtk-query.md` for the Model's folder layout and dynamic mounting.
-- `testing-discipline.md` for component and Container tests.
-- `coding-conventions.md` for file size, nested functions and composing hooks.
+- `redux-state` for slices, reducers and usable actions.
+- `rtk-query` for the Model's folder layout and dynamic mounting.
+- `testing-discipline` for component and Container tests.
+- `coding-conventions` for file size, nested functions and composing hooks.
 
 ## Rationale
 

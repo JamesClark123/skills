@@ -6,7 +6,7 @@ description: Use when creating or changing a React app under src/apps/: React Ro
 # React Routing and App Structure (NON-NEGOTIABLE)
 
 This rule governs how every React application under `src/apps/` is routed
-and how its source tree is organized. It sits above `react-mvc-fc.md`: that
+and how its source tree is organized. It sits above `react-mvc-fc`: that
 rule describes how a *capability* is built (Components → Model → View →
 Container → Feature); this one describes how those capabilities are
 assembled into an application's **pages** and exposed at **routes**.
@@ -22,7 +22,7 @@ assembled into an application's **pages** and exposed at **routes**.
   Next.js' router) MUST NOT be introduced without a constitution
   amendment.
 - Framework mode MUST be configured with **`ssr: false`** (SPA mode).
-  Apps stay client-rendered per `tooling-standards.md`: the build emits a
+  Apps stay client-rendered per `tooling-standards`: the build emits a
   static bundle plus a prerendered `index.html`, which is what the
   package's `runtime` container serves. Turning SSR on for a package
   requires the same documented justification (and amendment) that
@@ -30,7 +30,7 @@ assembled into an application's **pages** and exposed at **routes**.
 - `react-router.config.ts` MUST set `appDirectory: "src"` and
   `buildDirectory: "dist"`, so the framework's route modules live under
   the package's `src/` and its output under `dist/`, as
-  `naming-and-layout.md` requires of every package.
+  `naming-and-layout` requires of every package.
 - Route types MUST come from React Router's typegen: `typecheck` MUST run
   `react-router typegen` before `tsc`, `tsconfig.json` MUST include
   `.react-router/types` (via `include` + `rootDirs`), and the generated
@@ -58,7 +58,7 @@ are never nested to mirror a URL hierarchy; the URL hierarchy lives in
   navigation is raised as an **intent callback** (`onSignUpRequested`,
   `onSaved`) that the route turns into a navigation.
 - The page component is suffixed `Page` and its file is kebab-case
-  (`sign-in-page.tsx`), per `naming-and-layout.md`; the directory is
+  (`sign-in-page.tsx`), per `naming-and-layout`; the directory is
   `kebab-case` and SHOULD expose an `index.ts` barrel so routes import
   `../pages/<page>/index.js` rather than reaching inside.
 - Pages MUST NOT import from `src/routes/`. The dependency direction is
@@ -77,7 +77,7 @@ are never nested to mirror a URL hierarchy; the URL hierarchy lives in
   (`_index.tsx` → `/`, `sign-in.tsx` → `/sign-in`,
   `posts.$postId.tsx` → `/posts/:postId`). These filenames are
   tool-mandated and are therefore exempt from the kebab-case
-  file rule (`naming-and-layout.md`).
+  file rule (`naming-and-layout`).
 - A route module MUST contain **only what the router needs to work**:
   which page renders, route guards/redirects, mapping route params and
   loader/action data onto the page's props, wiring the page's intent
@@ -100,7 +100,7 @@ own; anything a user sees belongs to a page.
 
 ## 5. Testing the split
 
-The three tiers of `testing-discipline.md` map onto this structure as
+The three tiers of `testing-discipline` map onto this structure as
 follows, and packages MUST cover all three:
 
 - **Pages** are tested like any other component: render them with the

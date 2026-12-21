@@ -32,7 +32,7 @@ Naming MUST follow these conventions across all packages:
   `src/routes/` directory the filename *is* the URL, so route modules
   follow React Router's flat-route convention verbatim — `_index.tsx`,
   `sign-in.tsx`, `posts.$postId.tsx`, `root.tsx`, `routes.ts` — rather
-  than the kebab-case rule. See `react-routing.md`. Pages
+  than the kebab-case rule. See `react-routing`. Pages
   under `src/pages/` are NOT exempt: they are ordinary component files
   (`sign-in-page.tsx`) in kebab-case directories (`pages/sign-in/`).
 - TypeScript types, interfaces, classes, and React components: `PascalCase`.

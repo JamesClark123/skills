@@ -37,7 +37,7 @@ git push --force-with-lease    # the amended commit replaces the old one
 
 ## Stacked PRs
 
-Stacked PRs (`pr-conventions.md`) follow the same rule: each PR in the
+Stacked PRs (`pr-conventions`) follow the same rule: each PR in the
 stack is one commit on top of the PR below it. After you amend a lower PR,
 rebase each PR above it onto the new commit so it stays a single commit on
 top, then force-push it with `--force-with-lease`:
@@ -50,9 +50,9 @@ git push --force-with-lease
 ## Merging
 
 Every merge is a **squash merge**, including the merges that fold a stack
-into its bottom PR (`pr-conventions.md` § "Merging the stack"). A PR
+into its bottom PR (`pr-conventions` § "Merging the stack"). A PR
 therefore stays one commit before and after it lands.
 
 ## Related
 
-- `pr-conventions.md` for how changes are split into PRs.
+- `pr-conventions` for how changes are split into PRs.

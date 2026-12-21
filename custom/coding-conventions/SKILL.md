@@ -15,8 +15,8 @@ blocks into well-named helpers. They apply whenever you write, edit or
 refactor any code, and when you review code in a PR.
 
 These rules apply to every file you write or change in the monorepo
-(`src/*`, scripts and tests). Topic rules add to them: `react-mvc-fc.md`,
-`redux-state.md`, `rtk-query.md` and `testing-discipline.md`.
+(`src/*`, scripts and tests). Topic rules add to them: `react-mvc-fc`,
+`redux-state`, `rtk-query` and `testing-discipline`.
 
 ## Keep files short
 
@@ -36,12 +36,12 @@ How to split depends on what the code is:
       log-random-cohost-failure.ts
   ```
 
-- **React code** is split along the MVC-FC roles in `react-mvc-fc.md`:
+- **React code** is split along the MVC-FC roles in `react-mvc-fc`:
   - A View that is too long is split into smaller Views.
   - A Container that is too long has its business logic moved into
     reusable hooks (`hooks/`), so the Container only composes.
   - A slice or thunk file that is too long is split as described in
-    `redux-state.md` and `rtk-query.md`, with shared logic pulled out into
+    `redux-state` and `rtk-query`, with shared logic pulled out into
     helpers.
 
 Test files and generated code (GraphQL codegen, gRPC output) are exempt.

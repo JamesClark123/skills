@@ -13,8 +13,8 @@ actions over `dispatch`).
 
 These rules apply to every Redux Toolkit slice in the monorepo
 (`src/packages/libs/`, the `web/` code of `src/packages/features/`, `src/apps/`). Folder layout, dynamic mounting
-and the no-exported-store rule are in `rtk-query.md`. Component-side usage is
-in `react-mvc-fc.md`.
+and the no-exported-store rule are in `rtk-query`. Component-side usage is
+in `react-mvc-fc`.
 
 ## Simple state changes go through `setState`
 

@@ -158,8 +158,8 @@ src/packages/features/<name>/        @tms/feature-<name>
 
 Inside a package under `src/apps/`, the `src/` tree is organized as
 `pages/` (one directory per screen, flat) + `routes/` (one file per URL,
-React Router file convention) + `root.tsx`, per `react-routing.md`. React
-code in packages follows `react-mvc-fc.md` instead.
+React Router file convention) + `root.tsx`, per `react-routing`. React
+code in packages follows `react-mvc-fc` instead.
 
 ## Test packages
 
