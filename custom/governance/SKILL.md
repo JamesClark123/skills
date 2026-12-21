@@ -40,4 +40,6 @@ justification, or the plan revised to comply.
 NOT contradict these rules; if they appear to, the constitution governs and
 the guidance file MUST be corrected.
 
-**Version**: 2.9.0 | **Ratified**: 2026-05-03 | **Last Amended**: 2026-08-18
+**Version**: this skill is shared across repos, so it carries no version of its own. Each
+repo's constitution (`.specify/memory/constitution.md`) records that repo's
+`CONSTITUTION_VERSION`, ratification date, and last-amended date.
