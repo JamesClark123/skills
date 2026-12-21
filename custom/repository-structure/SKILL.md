@@ -1,6 +1,6 @@
 ---
 name: repository-structure
-description: Use when creating a package or deciding where code belongs under src/ (apps, services, repositories, infra, or src/packages/ styles, components, features, libs), when organizing a feature package's web/server/shared code, or when editing pnpm-workspace.yaml or cross-category dependencies.
+description: Use when creating a package or deciding where code belongs under src/ (apps, services, repositories, infra, src/tests/ e2e and stress suites, or src/packages/ styles, components, features, libs), when organizing a feature package's web/server/shared code, or when editing pnpm-workspace.yaml or cross-category dependencies.
 ---
 
 # Repository Structure
@@ -10,8 +10,9 @@ question first: **could this, even in theory, be packaged and published to
 npm?**
 
 - **Yes** → it is a *package* and lives under `src/packages/`.
-- **No** — it is deployed (an app or a service), it owns a database, or it
-  is infrastructure → it lives directly under `src/`.
+- **No** — it is deployed (an app or a service), it owns a database, it
+  is infrastructure, or it is a large standalone test suite → it lives
+  directly under `src/`.
 
 ```
 src/
@@ -19,6 +20,9 @@ src/
   services/        deployables (backends)
   repositories/    database-owning code
   infra/           shared infrastructure code
+  tests/           large, independent test packages
+    e2e/
+    stress/
   packages/        anything publishable to npm
     styles/
     components/
@@ -27,9 +31,10 @@ src/
 ```
 
 The first level under `src/` is restricted to `apps`, `services`,
-`repositories`, `infra`, and `packages`; the first level under
+`repositories`, `infra`, `tests`, and `packages`; the first level under
+`src/tests/` is restricted to `e2e` and `stress`; the first level under
 `src/packages/` is restricted to `styles`, `components`, `features`, and
-`libs`. Adding a category at either level requires a constitution
+`libs`. Adding a category at any of these levels requires a constitution
 amendment.
 
 | Category | Path | Contains |
@@ -38,6 +43,8 @@ amendment.
 | Services | `src/services/` | Deployable backends — anything that exposes a reachable API, internal or external. |
 | Repositories | `src/repositories/` | All database-touching code: schemas, migrations, query layers, ORMs. |
 | Infra | `src/infra/` | Reusable infrastructure code (Terraform modules, CDK constructs, shared cloud configuration) consumed by apps and services. No application logic. |
+| E2E tests | `src/tests/e2e/` | One package per tested app or service, driving its deployed build (Playwright for apps, supertest for services). |
+| Stress tests | `src/tests/stress/` | One package per tested service, load-testing its deployed build with Artillery. |
 | Styles | `src/packages/styles/` | Shared frontend styling tooling and configuration (e.g., Tailwind config, design tokens, shared PostCSS/CSS setup) consumed by component libraries, features, and apps. No component markup or application logic. |
 | Components | `src/packages/components/` | Reusable UI components (presentational building blocks). |
 | Features | `src/packages/features/` | Pre-built, reusable end-to-end feature slices — one package per feature, holding that feature's frontend, backend logic, and the code they share (see *Feature packages*). |
@@ -47,11 +54,13 @@ amendment.
 level deep inside its category:
 
 - `src/<category>/<name>/` for `apps`, `services`, `repositories`, `infra`;
+- `src/tests/<kind>/<target>/` for `e2e` and `stress`, where `<target>`
+  is the name of the app or service under test;
 - `src/packages/<category>/<name>/` for `styles`, `components`,
   `features`, `libs`.
 
-Packages MUST NOT live directly under `src/`, `src/packages/`, or a
-category directory's parent, and MUST NOT nest further without an
+Packages MUST NOT live directly under `src/`, `src/tests/`,
+`src/packages/`, or a category directory's parent, and MUST NOT nest further without an
 amendment justifying the exception. There are no category-level packages:
 every feature is its own package (`src/packages/features/auth/`), not a
 subpath of one shared features package.
@@ -81,6 +90,7 @@ packages:
   - "src/services/*"
   - "src/repositories/*"
   - "src/infra/*"
+  - "src/tests/*/*"
   - "src/packages/*/*"
 ```
 
@@ -151,12 +161,30 @@ Inside a package under `src/apps/`, the `src/` tree is organized as
 React Router file convention) + `root.tsx`, per `react-routing.md`. React
 code in packages follows `react-mvc-fc.md` instead.
 
-## E2E packages
+## Test packages
 
-As specified in Rule VI, an E2E package mirrors its target inside the
-same category — `src/apps/<app>-e2e/` for a frontend,
-`src/services/<svc>-e2e/` for a backend. E2E packages do NOT warrant
-their own category.
+Large test suites that run against a deployed build, rather than against
+source, are independent packages under `src/tests/`, grouped by kind:
+
+```
+src/tests/
+  e2e/
+    web/          @tms/web-e2e        (Playwright, targets src/apps/web)
+    auth-api/     @tms/auth-api-e2e   (supertest, targets src/services/auth-api)
+  stress/
+    auth-api/     @tms/auth-api-stress (Artillery, targets src/services/auth-api)
+```
+
+- The folder is named for the **target** (the app or service under
+  test); the package is named `@tms/<target>-<kind>`.
+- One package per target per kind. E2E and stress suites for the same
+  service are separate packages.
+- Test packages depend on their target only through its deployed surface
+  (a URL from `E2E_TARGET`), never by importing its source. They MAY
+  import shared fixtures and test helpers from `src/packages/libs/`.
+- Fast tests (unit, integration, Storybook) are NOT test packages: they
+  stay colocated with the code they cover, per `naming-and-layout`.
+- See `testing-discipline` for what each kind must cover and how it runs.
 
 ## Boundary heuristics
 
@@ -164,6 +192,9 @@ Resolve "where does this go?" questions:
 
 - An HTTP/RPC server or worker that gets deployed? → `src/services/`.
 - A user-facing app shell that gets deployed? → `src/apps/`.
+- An end-to-end or stress suite that drives a deployed app or service? →
+  `src/tests/e2e/<target>/` or `src/tests/stress/<target>/`. Unit and
+  integration tests stay next to their code.
 - Touches the database directly (raw SQL, Prisma client, Mongo driver,
   etc.)? → `src/repositories/`.
 - A reusable Terraform module, CDK construct, or shared cloud

@@ -47,8 +47,7 @@ Governance section):
   MAY be exposed from a workspace package (e.g., `@tms/test-fixtures`)
   for reuse across packages.
 - **E2E framework**: Playwright. Each app's E2E package
-  (`src/<category>/<app>-e2e/`, where `<category>` is `apps` or
-  `services`) MUST contain its own `playwright.config.ts` honoring the
+  (`src/tests/e2e/<app>/`) MUST contain its own `playwright.config.ts` honoring the
   `E2E_TARGET` contract.
 - **Schema-validated environment variables**: **Zod**, used inside each
   package's `env.ts` to parse `process.env` (Rule VIII). The

@@ -57,12 +57,12 @@ would. The tool differs by package category:
   README.
 
 - E2E tests live in a dedicated workspace package per target, named
-  `<target>-e2e` and located as a sibling of the target inside the same
-  category directory (see Repository Structure rule). For a frontend app at
-  `src/apps/<app>/`, the E2E package is `src/apps/<app>-e2e/`. For a
-  service at `src/services/<svc>/`, the E2E package is
-  `src/services/<svc>-e2e/`. E2E tests MUST NOT be colocated inside the
-  application package and MUST NOT live outside their target's category.
+  `<target>-e2e` and located at `src/tests/e2e/<target>/` (see
+  `repository-structure`). For a frontend app at `src/apps/<app>/`, the
+  E2E package is `src/tests/e2e/<app>/`. For a service at
+  `src/services/<svc>/`, the E2E package is `src/tests/e2e/<svc>/`. E2E
+  tests MUST NOT be colocated inside the application package and MUST NOT
+  live anywhere else.
 - Both Playwright configs (apps) and supertest suites (services) MUST
   accept a runtime target via the `E2E_TARGET` environment variable (or a
   documented equivalent), selecting between (a) a locally-built Docker image
@@ -82,14 +82,15 @@ and latency under load.
   same set that requires E2E testing). App packages (`src/apps/`) and all
   other categories are exempt, as are services whose sole external interface
   is a non-HTTP protocol.
-- Stress test scenarios (artillery YAML config files) MUST live inside the
-  service's `<svc>-e2e` package alongside the supertest E2E suite — NOT
-  inside the service package itself.
+- Stress test scenarios (artillery YAML config files) MUST live in a
+  dedicated stress package per service, named `<svc>-stress` and located
+  at `src/tests/stress/<svc>/` — NOT inside the service package and NOT
+  inside its E2E package.
 - The artillery config MUST read `E2E_TARGET` (or the same documented
   equivalent used by the supertest suite) to point at the correct base URL,
   so scenarios run unchanged against both the local Docker build and remote
   deployments.
-- Stress tests are exposed via a `test:stress` script in the `<svc>-e2e`
+- Stress tests are exposed via a `test:stress` script in the `<svc>-stress`
   package. They MUST NOT be run on every PR (execution time and infra cost
   make them unsuitable as a commit gate); instead they MUST be runnable on
   demand and MAY be scheduled (e.g., nightly against staging).
@@ -191,8 +192,8 @@ that is the layer's purpose.
   A high-coverage package MUST NOT compensate for a low-coverage one.
 - Generated code, type-only files (`*.d.ts`), build outputs (`dist/`),
   Storybook configuration (`*.stories.{ts,tsx}` are tested via the
-  visual-mode pipeline, not coverage-counted twice), and E2E packages
-  (`*-e2e/`) MAY be excluded from coverage measurement; exclusions MUST
+  visual-mode pipeline, not coverage-counted twice), and test packages
+  under `src/tests/` MAY be excluded from coverage measurement; exclusions MUST
   be declared in the per-package `coverage.exclude` array and MUST be
   narrow.
 - Reviewers MUST examine the coverage **delta** on a PR, not just the

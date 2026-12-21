@@ -16,9 +16,10 @@ description: Use when defining package scripts (format, lint, typecheck, test:un
     thresholds from Rule VI). Packages with no integration scope
     MAY expose a no-op script.
   - `test:e2e` (Playwright for `<app>-e2e` packages; supertest for
-    `<svc>-e2e` packages). Only `*-e2e` sibling packages implement this;
-    all other packages MAY omit it.
-  - `test:stress` (artillery). Only `<svc>-e2e` packages implement this;
+    `<svc>-e2e` packages). Only E2E packages under `src/tests/e2e/`
+    implement this; all other packages MAY omit it.
+  - `test:stress` (artillery). Only stress packages under
+    `src/tests/stress/` implement this;
     all other packages MAY omit it. MUST NOT run in the pre-commit hook or
     as a required CI gate on every PR.
   - `test` SHOULD be defined as an alias running `test:unit` (the fast
@@ -28,11 +29,11 @@ description: Use when defining package scripts (format, lint, typecheck, test:un
     `env.ts` MUST implement this script. Packages with no env
     consumption MAY expose a no-op script so `pnpm -r run env:check`
     succeeds workspace-wide.
-- E2E packages MUST be a sibling workspace package named `<app>-e2e`
-  inside the same category as the target (e.g.,
-  `src/apps/web-e2e/` for `src/apps/web/`,
-  `src/services/my-svc-e2e/` for `src/services/my-svc/`).
-  They MUST read `E2E_TARGET` (or a documented project-specific
+- E2E packages MUST be a workspace package named `<target>-e2e` at
+  `src/tests/e2e/<target>/` (e.g., `src/tests/e2e/web/` for
+  `src/apps/web/`, `src/tests/e2e/my-svc/` for `src/services/my-svc/`);
+  stress packages are named `<svc>-stress` at `src/tests/stress/<svc>/`.
+  Both MUST read `E2E_TARGET` (or a documented project-specific
   equivalent) to switch between local-Docker and remote-deployment
   targets without code changes.
 - Packages under `src/apps/` and `src/services/` MAY expose an optional
