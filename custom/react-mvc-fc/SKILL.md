@@ -34,7 +34,7 @@ dependency — they are pure and reusable in any context.
 - Named for **what they are**: a button is `Button`, a dialog is
   `Dialog`.
 - Shared components live in the dedicated component library
-  (`src/components/`). Needing a component inside a feature is **rare**;
+  (`src/packages/components/`). Needing a component inside a feature is **rare**;
   Views cover almost every case. Only when a feature needs a bespoke
   component too specific to belong in the shared library may a
   `components/` directory exist inside that feature (see §"Feature
@@ -200,12 +200,14 @@ consumption rules — they may import whatever layer they exercise.
 
 ## Feature folder layout
 
-Within a feature package, organize by layer:
+Within a feature package, React code lives in the `web/` runtime folder
+(`src/web/`; see `repository-structure`, *Feature packages*, for `server/`
+and `shared/`). Inside `web/`, organize by layer:
 
 All files and directories kebab-case (Rule IV):
 
 ```
-src/
+src/web/
   model/          # the Model — see rtk-query.md for RTK features:
     slices/       #   createSlice files
     thunks/       #   thunk groups
@@ -221,7 +223,7 @@ src/
   __tests/        # xxx.test.ts(x)  — unit/integration, colocated
   __stories/      # xxx.stories.tsx — Storybook, colocated
   xxx.tsx         # the drop-in Feature component(s) at the package root (no suffix)
-  index.ts        # the package's public surface (pieces, NOT a store)
+  index.ts        # the `./web` entry point's public surface (pieces, NOT a store)
 ```
 
 (A feature that does not use Redux Toolkit keeps a simpler `model/`; the
@@ -230,7 +232,7 @@ subfolder split above applies to RTK features per `rtk-query.md`.)
 `model/`, `views/`, and `containers/` directories are the default
 organization. A `components/` directory appears only for the rare
 feature-local Component that is not generic enough for
-`src/components/`.
+`src/packages/components/`.
 
 ## App folder layout
 
@@ -255,26 +257,26 @@ src/
 
 ## Canonical example
 
-`src/features/src/auth/` (the `@tms/features/auth` subpath) is the
+`src/packages/features/auth/src/web/` (the `@tms/feature-auth/web` entry point) is the
 reference implementation:
 
-- **Model** — `src/model/` (RTK layout per `rtk-query.md`):
+- **Model** — `model/` (RTK layout per `rtk-query.md`):
   `slices/auth-slice.ts` holds the session state (`status` + `account`);
   `thunks/auth-thunks.ts` holds `signUp`/`signIn`/`logOut`/`refreshSession`;
   `middleware/session-invalid-middleware.ts`; `selectors/auth-selectors.ts`;
   `hooks.ts` exposes the typed hooks. The RTK Query api lives under
-  `src/api/`. Session state lives here, not in React state — and the
+  `api/`. Session state lives here, not in React state — and the
   feature exports no store (its provider mounts the pieces dynamically).
-- **Views** — `src/views/sign-in-form-view.tsx`, `sign-up-form-view.tsx`:
+- **Views** — `views/sign-in-form-view.tsx`, `sign-up-form-view.tsx`:
   pure presentation over `@tms/components-react` primitives, receiving a
   single `onSubmit` callback.
-- **Containers** — `src/containers/sign-in-form-container.tsx`,
+- **Containers** — `containers/sign-in-form-container.tsx`,
   `sign-up-form-container.tsx`: drive the Model via `useAuth()` and own the
   on-success behavior.
-- **Features** — `src/sign-in-form.tsx`, `src/sign-up-form.tsx`: the drop-in
+- **Features** — `sign-in-form.tsx`, `sign-up-form.tsx`: the drop-in
   `SignInForm`/`SignUpForm` exported from `index.ts`.
-- **Tests / stories** — `src/__tests/*.test.ts(x)` and
-  `src/__stories/*.stories.tsx`, colocated in their dedicated
+- **Tests / stories** — `__tests/*.test.ts(x)` and
+  `__stories/*.stories.tsx`, colocated in their dedicated
   directories.
 
 `src/apps/web/` is the reference implementation of the app-side layers:
@@ -323,7 +325,7 @@ export const SlowChatSettingsView = React.memo(
 );
 ```
 
-Example: `src/features/chat/views/slow-chat-settings-view.tsx`.
+Example: `src/packages/features/chat/src/web/views/slow-chat-settings-view.tsx`.
 
 ## Containers compose; keep their JSX flat
 
@@ -368,7 +370,7 @@ styling markup in a Container, move that JSX into a View and pass it the
 values and `onX` callbacks it needs. A fragment instead of the `div` is
 fine when the Container needs no wrapper.
 
-Example: `src/features/viewer-list/containers/viewer-list-container.tsx`
+Example: `src/packages/features/viewer-list/src/web/containers/viewer-list-container.tsx`
 (a View and a Container side by side, nothing else).
 
 ## Upstream stores
@@ -396,7 +398,7 @@ states, validation). **Do not rebuild behaviour the component already has
 or already handles.** Duplicated behaviour runs twice, drifts out of sync
 with the component, and hides which layer actually owns it.
 
-`OkCancelDialog` (`src/components/ok-cancel-dialog.tsx`) is
+`OkCancelDialog` (`src/packages/components/ok-cancel-dialog.tsx`) is
 an example. Its Cancel button calls `onCancel` and then closes the dialog
 itself, the confirm button submits a form (so Enter confirms), confirm is
 disabled while `isLoading`, and `error` renders inline while the dialog stays
@@ -465,7 +467,7 @@ keeps it easy to scan. `React.memo` and React types (`React.ReactNode`,
 When you touch a file that still uses `React.useX`, convert the whole file
 rather than mixing the two styles.
 
-Example: `src/features/stream-key/containers/stream-key-tab-container.tsx`.
+Example: `src/packages/features/stream-key/src/web/containers/stream-key-tab-container.tsx`.
 
 ## Give every memoized component a `displayName`
 
@@ -490,8 +492,8 @@ This applies to Views and Containers alike, and to any other memoized or
 new component and to existing ones as you change them; don't open a PR just
 to backfill it.
 
-Examples: `src/features/stream-key/views/stream-key-request-form-view.tsx`,
-`src/features/stream-key/containers/stream-key-tab-container.tsx`.
+Examples: `src/packages/features/stream-key/src/web/views/stream-key-request-form-view.tsx`,
+`src/packages/features/stream-key/src/web/containers/stream-key-tab-container.tsx`.
 
 ## Redux from components: prefer usable actions where they exist
 

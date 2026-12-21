@@ -116,7 +116,7 @@ for no additional evidence.
 **Viewport coverage** (NON-NEGOTIABLE):
 
 - The predefined viewports are owned by **`@tms/storybook/viewports`**
-  (`src/libs/storybook/`) and are the ONLY viewports any package may
+  (`src/packages/libs/storybook/`) and are the ONLY viewports any package may
   render at. Packages MUST NOT declare bespoke width/height lists, and
   MUST NOT use Storybook's own `INITIAL_VIEWPORTS`/`MINIMAL_VIEWPORTS` —
   those are a device catalogue that ages with the phone market, whereas
@@ -127,7 +127,8 @@ for no additional evidence.
   targets**, and that declaration is a claim of support:
   - `ALL_VIEWPORTS` (mobile + tablet + desktop) — code that a host may
     drop onto any surface, and therefore may not assume a minimum width:
-    `@tms/features`, and any reusable component library.
+    every feature package's `web/` code (`@tms/feature-*`), and any
+    reusable component library.
   - `WEB_VIEWPORTS` (tablet + desktop) — packages that only ever render
     in a desktop-class browser, such as `@tms/web` today.
   A package MUST NOT list a viewport it does not intend to support, and

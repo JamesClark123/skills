@@ -10,6 +10,12 @@ the discipline below. A package that genuinely consumes no env vars MAY
 omit `env.ts` and the `.env*` files; the moment it adds its first
 `process.env.<X>` access, all four sub-rules below apply.
 
+Packages under `src/packages/` (styles, components, features, libs) MUST
+NOT read environment variables at all: they are publishable libraries, so
+configuration is passed in by the consuming app or service, which owns the
+`env.ts` (see `repository-structure`, *Feature packages*). Build-time or
+test-only tooling inside such a package is the only exception.
+
 **1. Per-package `.env` for local development**:
 
 - Each package that consumes env vars MUST own a `.env` file at its

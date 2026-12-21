@@ -162,7 +162,7 @@ To get there:
 ### Example
 
 This thunk payload creator, from
-`src/features/random-matching/model/thunks/create-random-cohost-thunk.ts`,
+`src/packages/features/random-matching/src/web/model/thunks/create-random-cohost-thunk.ts`,
 isn't bad. But the timeout set-up, the log-level choice and the stale-state
 refetch are all written out inline, so the actual steps are hard to see:
 

@@ -45,8 +45,8 @@ description: Use when defining package scripts (format, lint, typecheck, test:un
   production deployment — ad-hoc `terraform apply` invocations from outside
   the package script MUST NOT be the standard workflow.
 - Only packages under `src/apps/` and `src/services/` MUST expose a `dev`
-  script in their `package.json`. All other package categories (`libs`,
-  `components`, `repositories`, `features`, `infra`) MUST NOT expose a `dev`
+  script in their `package.json`. All other packages (everything under `src/packages/`,
+  plus `repositories` and `infra`) MUST NOT expose a `dev`
   script; this keeps `pnpm -r run dev` scoped exclusively to the runnable
   units so the entire local stack can be started with a single command. The
   `dev` script MUST start the package via its per-package `docker-compose.yml`

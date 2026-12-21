@@ -12,7 +12,7 @@ actions), and whenever a component or hook fires an action or thunk (usable
 actions over `dispatch`).
 
 These rules apply to every Redux Toolkit slice in the monorepo
-(`src/libs/`, `src/features/`, `src/apps/`). Folder layout, dynamic mounting
+(`src/packages/libs/`, the `web/` code of `src/packages/features/`, `src/apps/`). Folder layout, dynamic mounting
 and the no-exported-store rule are in `rtk-query.md`. Component-side usage is
 in `react-mvc-fc.md`.
 
@@ -34,7 +34,7 @@ Use it for plain field assignments:
 duplicate `setState`, and each one is another action name for the next dev to
 learn.
 
-Examples: any slice under `src/features/<feature>/model/slices/`.
+Examples: any slice under `src/packages/features/<feature>/src/web/model/slices/`.
 
 ## Dedicated reducers are for complex actions
 
@@ -80,7 +80,7 @@ thunk, keep `dispatch` out of components, and read the same way everywhere.
 - Plain `dispatch` stays fine where there is no component: thunks, listener
   middleware and tests.
 
-Example: `src/features/stream-key/containers/stream-key-tab-container.tsx`.
+Example: `src/packages/features/stream-key/src/web/containers/stream-key-tab-container.tsx`.
 
 ## Other conventions
 

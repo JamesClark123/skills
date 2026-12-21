@@ -12,10 +12,12 @@ Redux Toolkit / RTK Query.
 
 ## 1. Folder structure
 
-A feature's Redux Toolkit code is split across two top-level directories:
+A feature's Redux Toolkit code lives in the feature package's `web/`
+runtime folder (see `repository-structure`, *Feature packages*) and is
+split across two top-level directories:
 
 ```
-src/
+src/web/
   model/
     slices/         # one file per slice (createSlice)
     thunks/         # one file per thunk group
@@ -64,7 +66,7 @@ not an application's store.
   cannot be composed into that root store and fights the host for
   ownership.
 - The canonical host store is the shared **`@tms/ts/rtk-q`** subpath of
-  the `@tms/ts` lib (`src/libs/ts/`, source at `src/libs/ts/src/rtk-q/`):
+  the `@tms/ts` lib (`src/packages/libs/ts/`, source at `src/packages/libs/ts/src/rtk-q/`):
   a singleton built on an empty `combineSlices()`
   root plus a `createDynamicMiddleware()` instance. Features inject into
   it — most conveniently via its `useDynamic({ slices, apis, middlewares })`
@@ -106,7 +108,7 @@ the only way to use it.
 
 ## Canonical example
 
-`src/features/src/auth/` (the `@tms/features/auth` subpath) implements all
+`src/packages/features/auth/src/web/` (the `@tms/feature-auth/web` entry point) implements all
 three rules:
 
 - **`api/auth-api.ts`** — empty base `createApi`; **`api/generated/api.ts`**

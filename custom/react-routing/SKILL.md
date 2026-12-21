@@ -46,7 +46,8 @@ are never nested to mirror a URL hierarchy; the URL hierarchy lives in
 - A page directory holds **everything needed to set up and render that
   page**: the page component, its data fetching, and any page-local
   composition. Normally that means importing one or more Features from
-  `@tms/features/*`, plus Components and the Model.
+  the `web` entry point of one or more feature packages
+  (`@tms/feature-<name>/web`), plus Components and the Model.
 - A page owns **only the business logic of the thing it is** ("signing
   in", "the signed-in landing surface").
 - **Pages MUST be routing-agnostic.** A page MUST NOT import from

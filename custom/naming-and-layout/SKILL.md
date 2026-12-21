@@ -41,7 +41,9 @@ Naming MUST follow these conventions across all packages:
   configuration: `UPPER_SNAKE_CASE`.
 - Workspace package names: `@tms/<kebab-name>`. The on-disk location of
   each package is governed by the **Repository Structure** rule
-  (`src/<category>/<name>/`); package names need not encode the category.
+  (`src/<category>/<name>/`, or `src/packages/<category>/<name>/` for
+  publishable packages); package names need not encode the category,
+  except feature packages, which are named `@tms/feature-<name>`.
 
 Each package MUST keep source under `src/` and emitted output under `dist/`.
 Test files MUST sit next to the code they cover, located in a `__tests/`

@@ -11,10 +11,11 @@ themselves) into `~/.claude/skills/` (user) or `.claude/skills/` (project).
 
 ## Custom
 
-Most custom skills are converted from the project rules in `claude_rules`. Their body is the
-original rule text, unchanged, with `name`/`description` frontmatter so Claude loads them when
-relevant. To pick up rule changes, copy the updated rule text into the matching `SKILL.md`,
-keeping the frontmatter.
+Most custom skills started as conversions of the project rules in `claude_rules`, with
+`name`/`description` frontmatter added so Claude loads them when relevant. Several have since
+been changed here (the `src/packages/` layout and feature packages, the Figma/Storybook split,
+the Figma page layout), so **this repo is now the source of truth**: edit the skills directly
+and do not re-copy rule text from `claude_rules`, which would undo those changes.
 
 | Skill | Original rule |
 |-------|---------------|

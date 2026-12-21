@@ -62,7 +62,7 @@ one file per visual concern, and nothing else:
 |------|------|-------|-------------|
 | Styles | `styles` | Variables, text/effect styles, token documentation | `@tms/styles-tailwind` |
 | Components | `components` | Every shared UI component | `@tms/components-react` |
-| One per feature | `feature-<name>` (e.g. `feature-auth`) | That feature's components, their states, and its flows | A feature under `src/features/` (`src/features/src/<name>/`) |
+| One per feature | `feature-<name>` (e.g. `feature-auth`) | That feature's components, their states, and its flows | A feature package, `src/packages/features/<name>/` (`@tms/feature-<name>`) |
 | One per app | `app-<name>` (e.g. `app-web`) | The app's pages and its user flows | A package under `src/apps/` |
 
 ```
@@ -164,7 +164,7 @@ never beside it in the row and never on top of it:
   proportionally-scaled specimens labelled with their true dimensions and
   Tailwind breakpoint band.
 - **Code is the source of truth for tokens.**
-  `src/styles/tailwind/src/globals.css` is authoritative:
+  `src/packages/styles/tailwind/src/globals.css` is authoritative:
   - The `Theme` collection has modes `Light` (from `:root`) and `Dark`
     (from `.dark`).
   - A CSS custom property maps to a variable named for it without the
@@ -246,7 +246,7 @@ page.
   a guess.
 - Templates are **parserless `.figma.ts` files** colocated with the
   component source, mirroring its filename and casing
-  (`src/components/ui/button.tsx` → `src/components/ui/button.figma.ts`).
+  (`src/packages/components/react/src/ui/button.tsx` → `…/ui/button.figma.ts`).
   `.figma.tsx` / `figma.connect()` (parser-based) MUST NOT be used.
 - `.figma.ts` files are configuration, not shipped source: they MUST be
   listed in the owning package's `coverage.exclude` and MUST NOT be
@@ -260,8 +260,8 @@ page.
 Every package that participates in the sync MUST commit a
 `figma.manifest.json` at its package root. The filename is fixed by this
 rule (it is a tool/config artifact, exempt from Rule IV's camelCase
-default, like `docker-compose.yml`). A package maps to one Figma file,
-except `@tms/features`, which maps to one file per feature.
+default, like `docker-compose.yml`). Each package maps to exactly one
+Figma file (§2).
 
 ```jsonc
 {
@@ -275,7 +275,7 @@ except `@tms/features`, which maps to one file per feature.
       "rows": {
         "Auth/SignInForm": {
           "nodeId": "12:34",
-          "storyFile": "src/auth/__stories/sign-in-form.stories.tsx",
+          "storyFile": "src/web/__stories/sign-in-form.stories.tsx",
           "frames": {
             "Default": "12:35",
             "VisualMobileLight": "12:41",
@@ -417,6 +417,9 @@ The layout above replaces the earlier folder-per-category,
 page-per-story-file layout. Migration, to be done in the PRs that first
 touch each file:
 
+- Packages have moved under `src/packages/` and `@tms/features` has been
+  split into one package per feature (`repository-structure`); manifests
+  move with their packages.
 - Existing files (`styles-tailwind`, `components-react`, `features`,
   `web`) sit in folders and use one page per story file. Each is moved to
   the project root, renamed per §2 (`styles`, `components`, `app-web`),

@@ -34,7 +34,7 @@ Governance section):
   equivalent Vitest integration) MUST run stories headlessly in CI to
   cover all five visual-testing modes specified in Rule VI.
 - **Storybook viewports and the visual-regression assertion**:
-  **`@tms/storybook`** (`src/libs/storybook/`), via its `./viewports` and
+  **`@tms/storybook`** (`src/packages/libs/storybook/`), via its `./viewports` and
   `./visual` subpaths. It is the single source of the predefined viewport
   catalogue every workshop renders at, and of the shared
   `expectVisualMatch`/`expectSnapshotMatch` helpers. Per-package viewport
@@ -75,7 +75,7 @@ Governance section):
   need (e.g. SEO, first-paint performance for a public-facing app)
   justifies an amendment introducing a server-rendering framework for
   that package. This keeps every app framework-compatible with
-  `src/components/*` packages, which are themselves plain Vite-built
+  `src/packages/components/*` packages, which are themselves plain Vite-built
   React with no server/client component boundary to reconcile.
 - **Routing**: **React Router in framework mode** (`react-router` +
   `@react-router/dev`'s Vite plugin), configured with `ssr: false` so the
