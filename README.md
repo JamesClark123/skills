@@ -44,7 +44,7 @@ Other custom skills:
 
 | Skill | Purpose |
 |-------|---------|
-| `speckit-workflow` | How to use speckit here: branch and spec names come from Linear tickets before speckit numbering |
+| `speckit-workflow` | How to use speckit here: branch and spec names come from Linear tickets before speckit numbering, and specify ends with an approved Figma design |
 | `design-workflow` | When to use UI/UX Pro Max vs Impeccable (discovery → build → critique/polish) and how to hand off between them without conflicts |
 
 ## Third party
