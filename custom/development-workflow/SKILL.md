@@ -50,11 +50,13 @@ description: Use when defining package scripts (format, lint, typecheck, test:un
   plus `repositories` and `infra`) MUST NOT expose a `dev`
   script; this keeps `pnpm -r run dev` scoped exclusively to the runnable
   units so the entire local stack can be started with a single command. The
-  `dev` script MUST start the package via its per-package `docker-compose.yml`
-  (e.g., `docker compose up`) rather than invoking a dev server or process
-  manager directly. The compose file is the authoritative entry point for
-  local development; bypassing it (e.g., running `node server.js` or `vite`
-  directly) is NOT permitted as the primary dev workflow.
+  `dev` script MUST start the package's local environment as Rule VII
+  defines it: by default via its per-package `docker-compose.yml` (e.g.,
+  `docker compose up`), or via the non-Docker environment its README
+  documents under Rule VII. That environment is the authoritative entry
+  point for local development; bypassing it (e.g., running `node server.js`
+  or `vite` directly when the package's environment is its compose file) is
+  NOT permitted as the primary dev workflow.
 - Generated, vendored, or third-party files (e.g., `dist/`, build outputs,
   `node_modules/`) MUST be excluded from formatting and linting via
   Biome's `files.includes` / `files.experimentalScannerIgnores` (or the

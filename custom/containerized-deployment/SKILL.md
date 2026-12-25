@@ -1,20 +1,45 @@
 ---
 name: containerized-deployment
-description: Use when adding or changing a Dockerfile, per-package docker-compose.yml, the repo-root docker-compose.yml, healthchecks, or the local/E2E Docker stack for apps and services in the monorepo (Rule VII).
+description: Use when adding or changing how an app or service runs locally under `pnpm dev` (a Dockerfile, per-package docker-compose.yml, the repo-root docker-compose.yml, healthchecks, or a non-Docker local environment), the local/E2E stack, or when choosing where a package is hosted in production (Rule VII).
 ---
 
-# Rule VII: Containerized Deployment Surface
+# Rule VII: Runnable Local Environments (Containerized by Default)
 
 Every workspace package under `src/apps/` and `src/services/` MUST be
-fully containerized. The repo as a whole MUST be bootable with a single
-command.
+runnable locally for development, and the repo as a whole MUST be
+bootable with a single command: `pnpm dev` from the repo root.
+
+**Docker is the default.** A package runs locally in Docker, following
+the Dockerfile and compose rules below, unless another local
+environment makes clearly more sense for it, for example a hosting
+platform's own local runtime or emulator. A package that takes a
+non-Docker local environment MUST:
+
+- start under the repo-root `pnpm dev` alongside everything else,
+  with no manual steps beyond the environment variables its README
+  documents;
+- bring up, or reach locally, every supporting service it needs
+  (databases, object storage, queues), with no hosted account or
+  internet service required;
+- still be the local E2E target for Rule VI (see "E2E alignment");
+- say in its README which local environment it uses and why Docker
+  was not the better fit.
+
+**Production hosting is not prescribed by this rule.** A package MAY
+deploy to any host: containers, a serverless or edge platform, or a
+managed service. The local environment exists so every contributor
+can run and test the whole system; it does not have to be what
+production runs. A package's production host SHOULD be recorded in
+its README or its feature plan.
+
+The rest of this rule applies to every package that uses the Docker
+default.
 
 **Per-package Dockerfile**:
 
 - Each app and service MUST publish a `Dockerfile` at its package root
   (e.g., `src/apps/<app>/Dockerfile`, `src/services/<svc>/Dockerfile`).
-  No app or service is exempt; "compose-only" packages are not
-  permitted.
+  "Compose-only" packages are not permitted.
 - The image MUST be self-contained: running it MUST start the
   application with no host-side setup other than environment variables
   documented in the package's README.
@@ -68,14 +93,14 @@ command.
   Inline `services:`, `volumes:`, or `networks:` blocks in the root
   file are NOT permitted; if a service or resource is needed, it
   MUST live in the per-package compose file of the owning package.
-- The `include:` list MUST cover every package under `src/apps/`
-  and `src/services/`, plus every package that owns supporting
-  infrastructure. Adding a new app, service, or infrastructure
+- The `include:` list MUST cover every Docker-default package under
+  `src/apps/` and `src/services/`, plus every package that owns
+  supporting infrastructure run in Docker. Adding a new app, service, or infrastructure
   component to the monorepo REQUIRES (a) creating its per-package
   `docker-compose.yml` and (b) appending one `include:` line in
   the root file, in the same PR.
 - Running `docker compose up` from the repo root MUST bring the
-  entire merged stack online — every app and every service. No
+  entire merged stack online — every Docker-default app and service. No
   package may be silently omitted; if a package is intentionally
   not bootable in the default profile (e.g., a heavy worker), it
   MUST be declared in a named compose `profile` inside its
@@ -98,10 +123,11 @@ command.
   E2E target contract in Rule VI and make startup ordering
   deterministic.
 
-**E2E alignment**: The local Docker target referenced by Rule VI
-(the `E2E_TARGET` contract) is THIS compose stack. CI's pre-merge E2E
-job runs against `docker compose up`-equivalent infrastructure; a
-developer running E2E locally uses the same stack.
+**E2E alignment**: The local target referenced by Rule VI (the
+`E2E_TARGET` contract) is the local environment `pnpm dev` starts:
+this compose stack by default, or a package's documented non-Docker
+environment. CI's pre-merge E2E job runs against equivalent
+infrastructure; a developer running E2E locally uses the same stack.
 
 **Terraform-based deployment** (optional per package):
 
@@ -129,4 +155,9 @@ ownership local (a package's compose entry, healthcheck, and
 supporting infrastructure live next to its code) while the root
 file remains a single discoverable bootstrap. It also keeps E2E
 configuration trivial: the same merged compose stack is both the
-local dev environment and the local E2E target.
+local dev environment and the local E2E target. Docker is a default
+rather than an absolute because some hosts have a better local
+runtime of their own, and production is left open because where a
+package runs in production is a product decision. Neither change
+gives up the guarantee that matters: one command runs and tests the
+whole system on any contributor's machine.

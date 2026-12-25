@@ -58,13 +58,14 @@ Governance section):
   amendment. Sharing Zod env schemas across packages via a workspace
   library (e.g., `@tms/env-shared`) is permitted and encouraged when
   the same variables genuinely repeat.
-- **Container runtime**: Docker. The local stack is composed from a
-  single repo-root `docker-compose.yml` that uses `include:`
-  directives to merge per-package `docker-compose.yml` files. As
-  mandated by Rule VII, every package under `src/apps/` and
-  `src/services/` MUST publish a `Dockerfile` AND a per-package
-  `docker-compose.yml` declaring its service, and the root file
-  MUST `include:` it. Inline `services:`/`volumes:`/`networks:`
+- **Container runtime**: Docker, the default local environment under
+  Rule VII. The local stack is composed from a single repo-root
+  `docker-compose.yml` that uses `include:` directives to merge
+  per-package `docker-compose.yml` files. Every Docker-default package
+  under `src/apps/` and `src/services/` MUST publish a `Dockerfile` AND
+  a per-package `docker-compose.yml` declaring its service, and the
+  root file MUST `include:` it. A package that takes Rule VII's
+  non-Docker local environment follows that rule instead. Inline `services:`/`volumes:`/`networks:`
   blocks in the root file are not permitted. The same merged
   compose stack serves as both the local dev environment and the
   local-target E2E surface for Rule VI.
